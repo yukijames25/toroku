@@ -6,6 +6,8 @@
 
 ![toroku: 登録番号の打ち間違いを、まとめて見つける。](assets/hero.png)
 
+**すぐ試す：<https://yukijames25.github.io/toroku/>**
+
 ## 困りごと
 *The problem*
 
