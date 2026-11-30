@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toroku（登録番号）— インボイス登録番号の一括チェック</title>
+<style>
+  :root { --paper:#f5f6f2; --ink:#1f2328; --sub:#5d6670; --line:#d6d9cf; --accent:#1d5fb2; --card:#fff;
+          --ok:#1e7a3c; --okbg:#e4f4e8; --warn:#8a5a00; --warnbg:#fff2d6; --err:#b2361d; --errbg:#fde6e1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"Noto Sans JP","Yu Gothic UI","Yu Gothic","Hiragino Sans",sans-serif; line-height:1.6; overflow-wrap:anywhere; }
+  main { max-width:1040px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { margin:0; font-size:32px; letter-spacing:-0.01em; } h1 span { color:var(--accent); }
+  h2 { font-size:19px; margin:0 0 8px; }
+  .lead { color:var(--sub); margin:4px 0 16px; }
+  .limit { border:2px solid var(--warn); background:var(--warnbg); color:#4a3300; border-radius:12px; padding:10px 14px; margin-bottom:16px; font-size:14px; }
+  .limit b { color:var(--warn); }
+  .card { background:var(--card); border:2px solid var(--ink); border-radius:14px; padding:16px; margin-bottom:16px; }
+  input[type=text], textarea, select { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); width:100%; }
+  textarea { min-height:160px; font-family:ui-monospace,Consolas,"BIZ UDGothic",monospace; font-size:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+  .row label { display:flex; gap:6px; align-items:center; font-size:14px; }
+  .row select { width:auto; }
+  button { font:inherit; padding:7px 14px; border:2px solid var(--ink); background:var(--card); color:var(--ink); border-radius:10px; cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; }
+  button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+  .hint { font-size:13px; color:var(--sub); margin:6px 0 0; }
+  .badge { display:inline-block; white-space:nowrap; min-width:4.2em; text-align:center; font-weight:900; border-radius:999px; padding:1px 10px; font-size:14px; }
+  .b-ok { background:var(--okbg); color:var(--ok); } .b-warn { background:var(--warnbg); color:var(--warn); } .b-error { background:var(--errbg); color:var(--err); }
+  .one { margin-top:12px; display:none; } .one.show { display:block; }
+  .one .num { font-size:24px; font-weight:900; font-family:ui-monospace,Consolas,monospace; letter-spacing:0.02em; }
+  ul.reasons { margin:6px 0 0; padding-left:20px; font-size:14px; }
+  .summary { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 8px; }
+  .tablewrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; min-width:760px; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#eef0ea; font-size:13px; white-space:nowrap; }
+  tr.s-error td:first-child { box-shadow:inset 4px 0 0 var(--err); }
+  tr.s-warn td:first-child { box-shadow:inset 4px 0 0 #e0a100; }
+  tr.s-ok td:first-child { box-shadow:inset 4px 0 0 var(--ok); }
+  td.nw { white-space:nowrap; }
+  td.mono { font-family:ui-monospace,Consolas,monospace; white-space:nowrap; }
+  td ul { margin:0; padding-left:18px; }
+  a { color:var(--accent); }
+  .note { font-size:13px; color:var(--sub); }
+  .note li { margin:2px 0; }
+  .msg { font-size:14px; color:var(--warn); font-weight:700; margin-top:8px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>toro<span>ku</span>（登録番号）</h1>
+  <p class="lead">請求書の「T＋13 桁」を、打ち間違い・桁不足・全角・T 抜け・取引先マスタとの不一致までまとめて確かめます。データはこの端末の中だけで扱い、送信も保存もしません。</p>
+
+  <div class="limit"><b>分かるのは「番号の形が正しいか」までです。</b> 検査用数字が合っていても、その番号が<b>実際に登録されているか・取消や失効がないか・名称が取引先と同じか</b>は分かりません。仕入税額控除の判断の前に、各行の「公表サイトで確認」から国税庁の適格請求書発行事業者公表サイトで確かめてください（リンクはクリックしたときだけ開きます）。</div>
+
+  <section class="card">
+    <h2>1 件だけ確かめる</h2>
+    <input type="text" id="single" placeholder="例: T7000012050002 / Ｔ７０００… / 7000-0120-50002" autocomplete="off" spellcheck="false" aria-label="登録番号">
+    <div class="row">
+      <input type="text" id="singleName" placeholder="取引先名（任意。株式会社などが入っていると法人として判定）" autocomplete="off" aria-label="取引先名">
+      <input type="text" id="singleCorp" placeholder="取引先マスタの法人番号（任意）" autocomplete="off" aria-label="法人番号">
+    </div>
+    <div class="one" id="oneOut" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2>まとめて確かめる</h2>
+    <textarea id="bulk" spellcheck="false" aria-label="貼り付け欄" placeholder="Excel の範囲をコピーして貼り付け、または CSV を貼り付け。&#10;列: 取引先名・登録番号・（任意）法人番号。見出し行があれば列名で読み取ります。&#10;&#10;取引先名&#9;登録番号&#9;法人番号&#10;国税庁&#9;T7000012050002&#9;7000012050002"></textarea>
+    <div class="row">
+      <button class="primary" id="run">判定する</button>
+      <button id="sample">見本を入れる</button>
+      <button id="clear">消す</button>
+      <label><input type="checkbox" id="strict" checked> 表記の揺れ（全角・空白・ハイフン・T 抜け）も「要確認」にする</label>
+    </div>
+    <p class="hint">CSV ファイルを開いて中身を貼り付けても使えます。ファイルの読み込み・送信はしません。</p>
+
+    <div id="bulkOut" hidden>
+      <div class="summary" id="summary"></div>
+      <div class="row" role="group" aria-label="絞り込み">
+        <button data-f="all" aria-pressed="true">すべて</button>
+        <button data-f="error" aria-pressed="false">誤り</button>
+        <button data-f="warn" aria-pressed="false">要確認</button>
+        <button data-f="ok" aria-pressed="false">OK</button>
+      </div>
+      <div class="tablewrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>行</th><th>判定</th><th>取引先名</th><th>入力</th><th>整えた番号</th><th>どこがおかしいか</th><th>確認</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <button class="primary" id="export">結果を CSV で書き出す</button>
+        <label>文字コード <select id="enc"><option value="sjis">Shift_JIS（Excel でそのまま開ける）</option><option value="utf8">UTF-8（BOM 付き）</option></select></label>
+      </div>
+      <div class="msg" id="exportMsg" hidden></div>
+    </div>
+  </section>
+
+  <section class="note">
+    <h2 style="font-size:15px">判定のしかた</h2>
+    <ul>
+      <li><b>誤り</b>: 桁数が 13 でない／数字以外が混じる／法人（名前に株式会社などがある、またはマスタに法人番号がある）なのに検査用数字が合わない／マスタの法人番号と 13 桁が一致しない。</li>
+      <li><b>要確認</b>: 法人か分からない番号で検査用数字が合わない（個人事業者等の番号に同じ式が使われるかは公式資料で確かめられていません）／T 抜け・全角などの表記の揺れ／同じ番号が別の取引先名に付いている／マスタの法人番号の側がおかしい。</li>
+      <li><b>OK</b>: 形と検査用数字に問題がない。<b>登録されているかどうかは別</b>です。</li>
+      <li>検査用数字の式は国税庁「チェックデジットの計算」（法人番号）によります。法人の登録番号は「T＋法人番号」です（国税庁タックスアンサー No.6498）。</li>
+      <li>公表サイトの情報を元にした判定ではなく、国税庁が保証するものでもありません。</li>
+    </ul>
+  </section>
+</main>
+<script src="core/toroku.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

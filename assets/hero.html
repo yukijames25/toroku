@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>toroku hero</title>
+<!-- Source of assets/hero.png. Render: msedge --headless=new --hide-scrollbars --screenshot=hero.png --window-size=1280,640 hero.html -->
+<!-- Numbers: 37/37 and ~60 ms / 10,000 rows from node tests/run.js. Rows = the "見本を入れる" sample in app.js (names are fictional except 国税庁). -->
+<style>
+  :root { --paper:#f5f6f2; --ink:#1f2328; --sub:#5d6670; --line:#d6d9cf; --accent:#1d5fb2;
+          --ok:#1e7a3c; --okbg:#e4f4e8; --warn:#8a5a00; --warnbg:#fff2d6; --err:#b2361d; --errbg:#fde6e1; }
+  html, body { margin:0; width:1280px; height:640px; background:var(--paper); overflow:hidden; font-family:"Noto Sans JP","Yu Gothic UI","Yu Gothic",sans-serif; color:var(--ink); }
+  .left { position:absolute; left:72px; top:62px; width:560px; }
+  .word { font-size:98px; font-weight:900; letter-spacing:-0.03em; line-height:1; white-space:nowrap; }
+  .word .m { color:var(--accent); }
+  .kana { white-space:nowrap; margin-top:14px; font-size:19px; font-weight:700; color:var(--sub); letter-spacing:0.06em; }
+  .kana b { color:var(--accent); font-weight:900; }
+  .tag { margin-top:24px; font-size:37px; font-weight:900; line-height:1.38; white-space:nowrap; }
+  .sub { margin-top:14px; font-size:19px; color:var(--sub); line-height:1.6; white-space:nowrap; }
+  .stats { position:absolute; left:72px; top:470px; display:flex; gap:13px; }
+  .stat { width:170px; box-sizing:border-box; background:#fff; border:2px solid var(--ink); border-radius:12px; padding:12px 14px 13px; box-shadow:5px 5px 0 var(--line); }
+  .stat .n { font-size:34px; font-weight:900; line-height:1.1; letter-spacing:-0.01em; white-space:nowrap; }
+  .stat .l { margin-top:6px; font-size:13px; font-weight:700; color:var(--sub); line-height:1.45; white-space:nowrap; }
+  .card { position:absolute; right:56px; top:76px; width:560px; box-sizing:border-box; background:#fff; border:3px solid var(--ink); border-radius:16px; box-shadow:10px 10px 0 var(--line); padding:18px 20px; }
+  .card h3 { margin:0 0 10px; font-size:16px; color:var(--sub); font-weight:700; }
+  .r { display:grid; grid-template-columns:76px 1fr; gap:10px; padding:9px 0; border-top:1px solid var(--line); align-items:start; }
+  .b { text-align:center; font-weight:900; border-radius:999px; font-size:14px; padding:2px 0; }
+  .ok { background:var(--okbg); color:var(--ok); } .warn { background:var(--warnbg); color:var(--warn); } .err { background:var(--errbg); color:var(--err); }
+  .num { font-family:Consolas,"BIZ UDGothic",monospace; font-size:19px; font-weight:700; letter-spacing:0.01em; }
+  .num s { color:var(--err); text-decoration:none; background:var(--errbg); border-radius:3px; padding:0 1px; }
+  .why { font-size:13px; color:var(--sub); line-height:1.5; margin-top:2px; }
+  .foot { margin-top:10px; font-size:13px; color:var(--warn); font-weight:700; background:var(--warnbg); border-radius:8px; padding:6px 10px; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="word">toro<span class="m">ku</span></div>
+    <div class="kana">インボイス<b>登録番号</b>の一括チェック・通信なし</div>
+    <div class="tag">T＋13 桁の打ち間違いを、<br>貼り付けるだけで見つける。</div>
+    <div class="sub">検査用数字・桁不足・全角・T 抜け・法人番号との不一致。<br>どこがおかしいかを、行ごとに日本語で出す。</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n">37/37</div><div class="l">先に決めた正解と<br>一致したテスト</div></div>
+    <div class="stat"><div class="n">≈60 ms</div><div class="l">1 万行を判定<br>（Node.js で測定）</div></div>
+    <div class="stat"><div class="n">0 件</div><div class="l">外への通信<br>CSP で止めている</div></div>
+  </div>
+  <div class="card">
+    <h3>Excel から貼り付け → 判定</h3>
+    <div class="r"><div class="b ok">OK</div><div><div class="num">T7000012050002</div><div class="why">国税庁　形と検査用数字に問題なし・法人番号と一致</div></div></div>
+    <div class="r"><div class="b err">誤り</div><div><div class="num">T700001205000<s>3</s></div><div class="why">株式会社サンプル商事　検査用数字が合わない（計算上は 6）</div></div></div>
+    <div class="r"><div class="b warn">要確認</div><div><div class="num">７０００-０１２０-５０００２</div><div class="why">T 抜け・全角・ハイフン → 整えると T7000012050002</div></div></div>
+    <div class="r"><div class="b err">誤り</div><div><div class="num">T130005012349</div><div class="why">合同会社みほん　12 桁。先頭の 1 が抜けている可能性</div></div></div>
+    <div class="r"><div class="b err">誤り</div><div><div class="num">T7<s>OOO</s>012050002</div><div class="why">有限会社テスト　英字の O（数字の 0 の打ち間違い？）</div></div></div>
+    <div class="foot">登録・取消・失効の有無は、各行のリンクから公表サイトで確認</div>
+  </div>
+</body>
+</html>
