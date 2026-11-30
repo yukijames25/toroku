@@ -12,6 +12,7 @@ published: false
 
 そこで、Excel から貼り付けるだけで、打ち間違い・桁不足・全角・T 抜け・法人番号との不一致をまとめて見つける 1 枚の HTML を作りました。通信はしません。
 
+- すぐ試す：https://yukijames25.github.io/toroku/
 - GitHub：https://github.com/yukijames25/toroku
 
 ![](https://raw.githubusercontent.com/yukijames25/toroku/main/assets/hero.png)
